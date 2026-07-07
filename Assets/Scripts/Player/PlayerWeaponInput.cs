@@ -24,12 +24,12 @@ public class PlayerWeaponInput : MonoBehaviour
             if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha0 + slot)))
             {
                 WeaponDef w = WeaponConfig.BySlot(slot);
-                if (w != null) combatant.Equip(w.id);
+                if (w != null) combatant.RequestEquip(w.id);
             }
         }
 
         if (Input.GetKeyDown(KeyCode.R))
-            combatant.TryReload();
+            combatant.RequestReload();
 
         if (Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked)
             combatant.TryFire(cam.transform.position, cam.transform.forward);

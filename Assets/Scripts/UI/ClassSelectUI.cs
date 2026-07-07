@@ -44,7 +44,7 @@ public class ClassSelectUI : MonoBehaviour
         PlayerController pc = PlayerController.Instance;
         if (pc == null) return;
         Combatant c = pc.GetComponent<Combatant>();
-        c.PendingClassId = id;
+        c.RequestClass(id);
         AnnouncerUI.Instance.Announce(
             ClassConfig.Get(id).displayName.ToUpper(),
             "class locked for next spawn",

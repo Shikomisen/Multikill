@@ -42,10 +42,10 @@ public class LeaderOutline : MonoBehaviour
     {
         if (c == null) return;
 
-        // Never render the local player's own leader visuals: their first-person
+        // Never render the LOCAL player's own leader visuals: their first-person
         // camera sits INSIDE the inflated outline shell, so the inverted-hull
-        // back-face would fill the whole screen red. Nobody else has a camera.
-        if (c.IsPlayer) { outlineOn = false; seeThrough = false; }
+        // back-face would fill the whole screen red. Remote players still show it.
+        if (c.IsLocalPlayer) { outlineOn = false; seeThrough = false; }
 
         foreach (Transform t in c.GetComponentsInChildren<Transform>(true))
         {

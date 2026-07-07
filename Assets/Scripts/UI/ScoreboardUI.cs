@@ -71,7 +71,7 @@ public class ScoreboardUI : MonoBehaviour
                 rowScore[i].text = "best " + c.BestStreak + "    now " + c.Streak;
 
                 Color col = c == leader ? new Color(1f, 0.35f, 0.3f)   // leader = red
-                    : c.IsPlayer ? new Color(0.55f, 0.85f, 1f)         // you = cyan
+                    : c.IsLocalPlayer ? new Color(0.55f, 0.85f, 1f)    // you = cyan
                     : Color.white;
                 rowRank[i].color = col;
                 rowName[i].color = col;

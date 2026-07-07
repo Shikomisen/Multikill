@@ -1,15 +1,25 @@
-// Health — hp, death, spawn protection. Deaths broadcast through a single
-// static event that the RoundManager routes to the game mode.
+// Health — hp, death, spawn protection. Now server-authoritative: hp/dead/invuln
+// live in NetworkVariables the server writes and everyone reads. The public
+// getters keep the same shape (Current/Max/IsDead/Invulnerable) so the rest of
+// the game reads them unchanged. All mutation happens on the server; clients get
+// damage/heal feedback mirrored via ClientRpc so their HUD flashes still fire.
 using System;
 using System.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
-public class Health : MonoBehaviour
+public class Health : NetworkBehaviour
 {
-    public float Max { get; private set; }
-    public float Current { get; private set; }
-    public bool IsDead { get; private set; }
-    public bool Invulnerable { get; private set; }
+    // Server-write / everyone-read (NGO defaults).
+    private readonly NetworkVariable<float> netMax = new NetworkVariable<float>(100f);
+    private readonly NetworkVariable<float> netCurrent = new NetworkVariable<float>(100f);
+    private readonly NetworkVariable<bool> netDead = new NetworkVariable<bool>(false);
+    private readonly NetworkVariable<bool> netInvuln = new NetworkVariable<bool>(false);
+
+    public float Max { get { return netMax.Value; } }
+    public float Current { get { return netCurrent.Value; } }
+    public bool IsDead { get { return netDead.Value; } }
+    public bool Invulnerable { get { return netInvuln.Value; } }
 
     // victim, killer (killer may be null)
     public static event Action<Combatant, Combatant> AnyDied;
@@ -28,56 +38,76 @@ public class Health : MonoBehaviour
         }
     }
 
-    void Awake()
-    {
-        Max = 100f;
-        Current = 100f;
-    }
+    // ---- server-authoritative mutation ----
 
     public void SetMax(float max, bool refill)
     {
-        Max = max;
-        Current = refill ? max : Mathf.Min(Current, max);
+        if (!IsServer) return;
+        netMax.Value = max;
+        netCurrent.Value = refill ? max : Mathf.Min(netCurrent.Value, max);
     }
 
     public void Heal(float amount)
     {
-        if (IsDead) return;
-        float before = Current;
-        Current = Mathf.Min(Max, Current + amount);
-        float healed = Current - before;
-        if (healed > 0f && AnyHealed != null) AnyHealed(Owner, healed);
+        if (!IsServer || IsDead) return;
+        float before = netCurrent.Value;
+        netCurrent.Value = Mathf.Min(netMax.Value, before + amount);
+        float healed = netCurrent.Value - before;
+        if (healed > 0f)
+        {
+            if (AnyHealed != null) AnyHealed(Owner, healed);   // host-local feedback
+            HealedClientRpc(healed);                            // remote clients
+        }
     }
 
     public void Revive()
     {
-        IsDead = false;
-        Current = Max;
+        if (!IsServer) return;
+        netDead.Value = false;
+        netCurrent.Value = netMax.Value;
     }
 
     public void SetInvulnerable(float duration)
     {
+        if (!IsServer) return;
         StopAllCoroutines();
         StartCoroutine(InvulnRoutine(duration));
     }
 
     private IEnumerator InvulnRoutine(float duration)
     {
-        Invulnerable = true;
+        netInvuln.Value = true;
         yield return new WaitForSeconds(duration);
-        Invulnerable = false;
+        netInvuln.Value = false;
     }
 
     public void TakeDamage(float amount, Combatant attacker)
     {
-        if (IsDead || Invulnerable) return;
-        Current -= amount;
-        if (AnyDamaged != null) AnyDamaged(Owner, amount);
-        if (Current <= 0f)
+        if (!IsServer || IsDead || Invulnerable) return;
+        netCurrent.Value -= amount;
+        if (AnyDamaged != null) AnyDamaged(Owner, amount);      // host-local feedback
+        DamagedClientRpc(amount);                                // remote clients
+        if (netCurrent.Value <= 0f)
         {
-            Current = 0f;
-            IsDead = true;
-            if (AnyDied != null) AnyDied(Owner, attacker);
+            netCurrent.Value = 0f;
+            netDead.Value = true;
+            if (AnyDied != null) AnyDied(Owner, attacker);       // server-side kill logic
         }
+    }
+
+    // Mirror feedback to non-host clients so the victim's own HUD flashes. Host
+    // already fired the event locally on the server path, so it skips here.
+    [ClientRpc]
+    private void DamagedClientRpc(float amount)
+    {
+        if (IsServer) return;
+        if (AnyDamaged != null) AnyDamaged(Owner, amount);
+    }
+
+    [ClientRpc]
+    private void HealedClientRpc(float amount)
+    {
+        if (IsServer) return;
+        if (AnyHealed != null) AnyHealed(Owner, amount);
     }
 }

@@ -1,13 +1,20 @@
 // HealthPack — a floating med-kit pickup that fully heals the first living
 // combatant to touch it, then goes dormant and respawns after a cooldown.
-// Bootstrap scatters GameConfig.HealthPackCount of these across the arena.
-// Builds its own visual + trigger so it stays a pure-code object like the rest
-// of the game.
+// NetBootstrap scatters GameConfig.HealthPackCount of these at deterministic
+// positions on every peer. Pickups are decided on the SERVER only; the server
+// tells clients (by pack index) to go dormant so availability stays in sync.
 using System.Collections;
+using System.Collections.Generic;
+using Unity.Netcode;
 using UnityEngine;
 
 public class HealthPack : MonoBehaviour
 {
+    // Index-addressable registry so the server can sync a specific pack's pickup
+    // to clients. Packs are built in the same order on every peer, so indices match.
+    private static readonly List<HealthPack> registry = new List<HealthPack>();
+
+    private int index;
     private Renderer[] renderers;
     private Collider trigger;
     private Transform kit;
@@ -15,7 +22,7 @@ public class HealthPack : MonoBehaviour
     private float spinPhase;
 
     // Factory: spawns a pack at ground level and returns the component.
-    public static HealthPack Create(Vector3 groundPos)
+    public static HealthPack Create(Vector3 groundPos, int index)
     {
         GameObject root = new GameObject("HealthPack");
         root.transform.position = groundPos;
@@ -40,7 +47,20 @@ public class HealthPack : MonoBehaviour
         sc.radius = 1.1f;
         sc.isTrigger = true;
 
-        return root.AddComponent<HealthPack>();
+        HealthPack hp = root.AddComponent<HealthPack>();
+        hp.index = index;
+        while (registry.Count <= index) registry.Add(null);
+        registry[index] = hp;
+        return hp;
+    }
+
+    // Client-side: server told us this pack was picked up — go dormant + respawn.
+    public static void SetAvailableByIndex(int index, bool available)
+    {
+        if (index < 0 || index >= registry.Count) return;
+        HealthPack hp = registry[index];
+        if (hp == null) return;
+        if (!available) hp.StartCoroutine(hp.Cooldown());
     }
 
     void Awake()
@@ -59,16 +79,19 @@ public class HealthPack : MonoBehaviour
         kit.localRotation = Quaternion.Euler(0f, Time.time * 60f + spinPhase, 0f);
     }
 
-    // Stay (not Enter) so a pack that respawns under a standing player still
-    // gets picked up. The "already full" guard keeps it from being wasted.
+    // Stay (not Enter) so a pack that respawns under a standing player still gets
+    // picked up. Server-only: only the referee decides pickups (Health.Heal is
+    // server-authoritative anyway); clients are told via RoundManager.
     void OnTriggerStay(Collider other)
     {
+        if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) return;
         if (!available) return;
         Combatant c = other.transform.root.GetComponent<Combatant>();
         if (c == null || c.Health == null || c.Health.IsDead) return;
         if (c.Health.Current >= c.Health.Max) return;
 
         c.Health.Heal(c.Health.Max); // full heal
+        if (RoundManager.Instance != null) RoundManager.Instance.ServerPackPicked(index);
         StartCoroutine(Cooldown());
     }
 

@@ -33,6 +33,11 @@ public static class GameConfig
     public const float HeadshotMultiplier = 1.5f; // global headshot damage bonus
     public const float KillHealPct = 0.2f;        // every kill restores 20% of the killer's max HP
 
+    // Netcode: how far in the past a shooter sees remote players (their
+    // interpolation delay). The server rewinds targets by this + network delay
+    // for lag-compensated hit detection. Tune to match NetworkTransform interp.
+    public const float LagCompInterpDelay = 0.1f; // seconds (~100 ms)
+
     public const string DefaultClass = "Tank";
     public const string DefaultWeapon = "DMR";
 }

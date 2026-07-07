@@ -123,17 +123,17 @@ public class HUDController : MonoBehaviour
 
     private void OnAnyDamaged(Combatant c, float amount)
     {
-        if (c != null && c.IsPlayer) dmgLevel = 1f; // red flash on the local player
+        if (c != null && c.IsLocalPlayer) dmgLevel = 1f; // red flash on the local player
     }
 
     private void OnAnyHealed(Combatant c, float amount)
     {
-        if (c != null && c.IsPlayer) healLevel = 1f; // green flash on the local player
+        if (c != null && c.IsLocalPlayer) healLevel = 1f; // green flash on the local player
     }
 
     private void OnHit(Combatant shooter, Combatant target, bool headshot)
     {
-        if (shooter == null || !shooter.IsPlayer) return;
+        if (shooter == null || !shooter.IsLocalPlayer) return;
         hitLevel = 1f;
         if (hitClip != null) sfx.PlayOneShot(hitClip);
     }
