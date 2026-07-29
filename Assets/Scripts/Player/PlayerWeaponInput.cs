@@ -17,6 +17,7 @@ public class PlayerWeaponInput : MonoBehaviour
     {
         RoundManager rm = RoundManager.Instance;
         if (rm == null || rm.State != RoundState.Active) return;
+        if (GameMenu.BlocksGameplay) return; // no shooting/weapon swaps while paused
         if (combatant.Health.IsDead) return;
 
         for (int slot = 1; slot <= 5; slot++)

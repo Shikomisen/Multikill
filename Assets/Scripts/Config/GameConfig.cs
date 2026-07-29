@@ -18,12 +18,18 @@ public static class GameConfig
     public const int LeaderBountyStacks = 5;      // stacks awarded for claiming that bounty
 
     // Replay
-    public const float MaxReplayDuration = 45f;   // hard cap on real-time replay length
+    public const float MaxReplayDuration = 120f;  // generous safety cap so a whole streak plays
 
     // Arena / bots
     public const float ArenaRadius = 30f;         // meters
-    public const int BotCount = 5;
+    public const float WallHeight = 8f;           // perimeter wall height (un-jumpable)
+    public const float KillPlaneY = -5f;          // below this = out of bounds -> respawn
     public const float BotAccuracy = 0.5f;        // fraction of bot shots aimed true (rest are thrown wide)
+
+    // Matchmaking / lobby fill
+    public const int MatchSize = 8;               // target combatants per lobby (humans + bots)
+    public const float QueueDeadline = 30f;       // seconds the queue waits for humans before it fills
+    public const bool FillWithBots = true;        // false = pure-human lobby (no backfill)
 
     // Health packs
     public const int HealthPackCount = 6;         // scattered across the arena

@@ -33,6 +33,10 @@ public class NetworkPlayer : NetActor
 
             gameObject.AddComponent<PlayerController>();
             gameObject.AddComponent<PlayerWeaponInput>();
+
+            // Send the name chosen on the main menu; the server overwrites its default
+            // "Player N" with it, and it replicates to everyone (name tags, scoreboard).
+            combatant.RequestName(GameSettings.SanitizedName());
         }
         else
         {

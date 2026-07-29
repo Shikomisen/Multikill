@@ -1,8 +1,12 @@
-// AnnouncerUI — the Halo-style callout layer. Big center text, holds then
-// fades. Audio hooks come later; text makes the ladder testable now.
+// AnnouncerUI — the Halo-style callout layer. Big center text, holds then fades,
+// with a synthesized stinger per tier (soft callout / streak / bounty).
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+
+// Which stinger a callout plays. Threaded from RoundManager through the announce RPC
+// so every peer hears the right sound.
+public enum AnnounceSound { Soft, Streak, Bounty }
 
 public class AnnouncerUI : MonoBehaviour
 {
@@ -11,6 +15,7 @@ public class AnnouncerUI : MonoBehaviour
     private Text main;
     private Text sub;
     private Coroutine fade;
+    private AudioSource sfx;
 
     void Awake()
     {
@@ -22,14 +27,26 @@ public class AnnouncerUI : MonoBehaviour
             new Vector2(0.1f, 0.63f), new Vector2(0.9f, 0.68f), 28, TextAnchor.MiddleCenter);
         main.text = "";
         sub.text = "";
+
+        // 2D stinger source (full volume regardless of position; obeys master volume
+        // via AudioListener.volume).
+        sfx = gameObject.AddComponent<AudioSource>();
+        sfx.playOnAwake = false;
+        sfx.spatialBlend = 0f;
     }
 
-    public void Announce(string title, string subtitle, Color color)
+    public void Announce(string title, string subtitle, Color color, AnnounceSound sound = AnnounceSound.Soft)
     {
         main.text = title;
         main.color = color;
         sub.text = subtitle;
         sub.color = Color.white;
+
+        AudioClip clip = sound == AnnounceSound.Bounty ? ProceduralSfx.AnnounceBounty
+            : sound == AnnounceSound.Streak ? ProceduralSfx.AnnounceStreak
+            : ProceduralSfx.AnnounceSoft;
+        if (clip != null) sfx.PlayOneShot(clip);
+
         if (fade != null) StopCoroutine(fade);
         fade = StartCoroutine(Fade());
     }

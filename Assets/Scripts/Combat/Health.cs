@@ -91,8 +91,24 @@ public class Health : NetworkBehaviour
         {
             netCurrent.Value = 0f;
             netDead.Value = true;
-            if (AnyDied != null) AnyDied(Owner, attacker);       // server-side kill logic
+            if (AnyDied != null) AnyDied(Owner, attacker);       // server-side kill logic + host feedback
+            NetworkObjectReference killerRef = attacker != null
+                ? new NetworkObjectReference(attacker.NetworkObject) : default;
+            DiedClientRpc(killerRef, attacker != null);          // mirror to clients for kill/death cues
         }
+    }
+
+    // Mirror death to non-host clients so each peer can fire local kill/death feedback
+    // (the server already fired AnyDied on its path). RoundManager's kill logic is
+    // guarded by IsServer, so this never runs gameplay logic on clients.
+    [ClientRpc]
+    private void DiedClientRpc(NetworkObjectReference killerRef, bool hasKiller)
+    {
+        if (IsServer) return;
+        Combatant killer = null;
+        if (hasKiller && killerRef.TryGet(out NetworkObject obj))
+            killer = obj.GetComponent<Combatant>();
+        if (AnyDied != null) AnyDied(Owner, killer);
     }
 
     // Mirror feedback to non-host clients so the victim's own HUD flashes. Host

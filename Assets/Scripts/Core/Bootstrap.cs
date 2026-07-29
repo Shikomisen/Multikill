@@ -55,6 +55,36 @@ public static class Bootstrap
             l.intensity = 1f;
             sun.transform.rotation = Quaternion.Euler(55f, 30f, 0f);
         }
+
+        BuildWalls();
+    }
+
+    // A square perimeter of solid walls at ±ArenaRadius that encloses the play area so
+    // nobody can walk or fall off. Built per-peer like the rest of the arena (local
+    // colliders + visuals): owner-authoritative players collide against their own copy,
+    // and the server's copy blocks the bots. A separate kill-plane in RoundManager is
+    // the safety net for anything that still slips through.
+    private static void BuildWalls()
+    {
+        float r = GameConfig.ArenaRadius;
+        float h = GameConfig.WallHeight;
+        const float t = 1f;              // wall thickness
+        float span = 2f * r + 2f * t;    // overlap the corners so there are no gaps
+        Color wallColor = new Color(0.28f, 0.29f, 0.34f);
+
+        AddWall(new Vector3(r, h / 2f, 0f), new Vector3(t, h, span), wallColor);   // +X
+        AddWall(new Vector3(-r, h / 2f, 0f), new Vector3(t, h, span), wallColor);  // -X
+        AddWall(new Vector3(0f, h / 2f, r), new Vector3(span, h, t), wallColor);   // +Z
+        AddWall(new Vector3(0f, h / 2f, -r), new Vector3(span, h, t), wallColor);  // -Z
+    }
+
+    private static void AddWall(Vector3 pos, Vector3 size, Color color)
+    {
+        GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube); // Cube brings a BoxCollider
+        wall.name = "Wall";
+        wall.transform.position = pos;
+        wall.transform.localScale = size;
+        wall.GetComponent<Renderer>().material.color = color;
     }
 
     // Build the visual body onto an EXISTING GameObject (a spawned network prefab

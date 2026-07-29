@@ -1,57 +1,43 @@
-// ConnectUI — the start menu. Host starts a listen-server (you play + others
-// join); Join connects to a host by IP. Deliberately IMGUI so it needs zero
-// scene wiring and disappears once a session is live. Transport is Unity
-// Transport for now; the Steam transport swaps in behind this later without
-// touching this screen.
+// ConnectUI — now only the in-match matchmaking queue panel. The Host/Join front end
+// moved to MainMenuUI; this shows the live lobby count, queue countdown and the
+// bot-fill notice while RoundManager is in the Matchmaking state. Reads replicated
+// state so it renders identically on host and every client.
 using Unity.Netcode;
-using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 
 namespace Multikill.Net
 {
     public class ConnectUI : MonoBehaviour
     {
-        private string joinAddress = "127.0.0.1";
-        private const ushort Port = 7777;
-
         void OnGUI()
         {
             NetworkManager nm = NetworkManager.Singleton;
-            if (nm == null) return;
+            if (nm == null || !(nm.IsClient || nm.IsServer)) return;
+            if (GameMenu.BlocksGameplay) return; // hidden behind a pause/options overlay
 
-            // Once we're connected/hosting, this menu is done.
-            if (nm.IsClient || nm.IsServer) return;
+            RoundManager rm = RoundManager.Instance;
+            if (rm == null || rm.State != RoundState.Matchmaking) return;
 
-            const float w = 300f, h = 190f;
-            float x = (Screen.width - w) * 0.5f;
-            float y = (Screen.height - h) * 0.5f;
+            MenuStyle.Init();
+            MenuStyle.Begin();
 
-            GUILayout.BeginArea(new Rect(x, y, w, h), GUI.skin.box);
-            GUILayout.Label("MULTIKILL — ONLINE (Phase 1)");
-            GUILayout.Space(6f);
+            float cx = MenuStyle.VW / 2f;
+            const float pw = 620f, ph = 200f;
+            Rect panel = new Rect(cx - pw / 2f, 110f, pw, ph);
+            MenuStyle.DrawPanel(panel);
 
-            if (GUILayout.Button("HOST  (play + let others join)", GUILayout.Height(36f)))
-            {
-                SetPort(Port, "0.0.0.0");
-                nm.StartHost();
-            }
+            GUI.Label(new Rect(panel.x, panel.y + 20f, pw, 48f), "MATCHMAKING", MenuStyle.Heading);
+            GUI.Label(new Rect(panel.x, panel.y + 82f, pw, 40f),
+                rm.HumanCount + " / " + rm.TargetSize + " players", MenuStyle.Value);
 
-            GUILayout.Space(10f);
-            GUILayout.Label("Join a host by IP:");
-            joinAddress = GUILayout.TextField(joinAddress);
-            if (GUILayout.Button("JOIN", GUILayout.Height(30f)))
-            {
-                SetPort(Port, joinAddress);
-                nm.StartClient();
-            }
+            int secs = Mathf.CeilToInt(rm.TimeLeft);
+            int fill = Mathf.Max(0, rm.TargetSize - rm.HumanCount);
+            string status = secs > 0
+                ? "Match starts in " + secs + "s"
+                : (fill > 0 ? "Filling " + fill + " slot" + (fill == 1 ? "" : "s") + " with bots…" : "Starting…");
+            GUI.Label(new Rect(panel.x, panel.y + 132f, pw, 36f), status, MenuStyle.Small);
 
-            GUILayout.EndArea();
-        }
-
-        private static void SetPort(ushort port, string address)
-        {
-            UnityTransport utp = NetworkManager.Singleton.GetComponent<UnityTransport>();
-            if (utp != null) utp.SetConnectionData(address, port);
+            MenuStyle.End();
         }
     }
 }

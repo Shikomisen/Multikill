@@ -63,6 +63,13 @@ public static class CombatDirector
                     bool isHead = hit.collider.gameObject.name == "Head";
                     if (isHead)
                         dmg *= GameConfig.HeadshotMultiplier; // global 1.5x on every weapon
+
+                    // If this shot is fatal, record its exact path for the replay's fancy
+                    // killing tracer (before TakeDamage, whose death event snapshots the clip).
+                    if (ReplayRecorder.Instance != null && !target.Health.Invulnerable
+                        && dmg >= target.Health.Current)
+                        ReplayRecorder.Instance.RecordKillShot(shooter.Id, origin, hitPos, isHead);
+
                     target.Health.TakeDamage(dmg, shooter);
                     shooter.ServerNotifyHit(target, isHead); // hit marker on the shooter's client
                 }

@@ -50,7 +50,9 @@ public class ScoreboardUI : MonoBehaviour
 
     void Update()
     {
-        bool show = Input.GetKey(KeyCode.Tab);
+        // Only during live play — not at the menu or behind a pause/options overlay.
+        bool show = Input.GetKey(KeyCode.Tab)
+            && PlayerController.Instance != null && !GameMenu.BlocksGameplay;
         canvas.enabled = show;
         if (!show) return;
 

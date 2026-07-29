@@ -21,6 +21,8 @@ namespace Multikill.Net
             if (initialized) return;
             initialized = true;
 
+            GameSettings.Load(); // audio/vsync/window + cached look settings, from PlayerPrefs
+
             Bootstrap.DisableSceneCameras();
             Bootstrap.BuildArena();
             Bootstrap.BuildHealthPacks();
@@ -33,7 +35,14 @@ namespace Multikill.Net
             systems.AddComponent<ClassSelectUI>();
             systems.AddComponent<ScoreboardUI>();
             systems.AddComponent<LeaderOutline>();
-            systems.AddComponent<ConnectUI>();
+            // Replay: the recorder only does work on the server (started by the server's
+            // round loop); the player renders the broadcast highlight on every peer.
+            systems.AddComponent<ReplayRecorder>();
+            systems.AddComponent<ReplayPlayer>();
+            systems.AddComponent<MainMenuUI>();  // title screen + connect (PLAY/JOIN)
+            systems.AddComponent<OptionsUI>();    // settings overlay (main menu + pause)
+            systems.AddComponent<PauseMenuUI>();  // in-game ESC overlay
+            systems.AddComponent<ConnectUI>();    // in-match matchmaking queue panel
             systems.AddComponent<LagCompensation>(); // records history on the server
 
             Bootstrap.EnsureEventSystem();

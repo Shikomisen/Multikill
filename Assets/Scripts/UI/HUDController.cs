@@ -21,13 +21,20 @@ public class HUDController : MonoBehaviour
     // Feedback effects
     private Image damageFlash;   // red full-screen tint when the player is hit
     private Image healFlash;     // green full-screen tint when the player heals
+    private Image lowHealthVignette; // pulsing red edge vignette while critically low
     private Image[] hitMarkerParts;
     private float dmgLevel, healLevel, hitLevel; // 0..1, decay each frame
     private AudioSource sfx;
     private AudioClip hitClip;
 
+    // Local-player audio state (spawn detection + heartbeat pacing)
+    private bool wasDeadLocal = true;   // starts dead so the first spawn plays a cue
+    private float lowHpBeatTimer;
+
     private const float FlashDecay = 0.5f;  // seconds for a screen flash to fade
     private const float HitDecay = 0.25f;   // seconds for the hit marker to fade
+    private const float LowHealthPct = 0.3f;   // fraction of max HP that triggers the warning
+    private const float LowHealthBeat = 0.85f; // seconds between heartbeats
 
     void Awake()
     {
@@ -41,6 +48,12 @@ public class HUDController : MonoBehaviour
         healFlash = UIFactory.CreateImage(canvas.transform, "HealFlash",
             Vector2.zero, Vector2.one, new Color(0.15f, 0.85f, 0.3f, 0f));
         healFlash.raycastTarget = false;
+
+        // Low-health vignette: a radial texture (clear center, red edges) that pulses.
+        lowHealthVignette = UIFactory.CreateImage(canvas.transform, "LowHealthVignette",
+            Vector2.zero, Vector2.one, new Color(0.85f, 0.05f, 0.05f, 0f));
+        lowHealthVignette.raycastTarget = false;
+        lowHealthVignette.sprite = BuildVignetteSprite();
 
         timerText = UIFactory.CreateText(canvas.transform, "Timer",
             new Vector2(0.3f, 0.93f), new Vector2(0.7f, 0.99f), 40, TextAnchor.MiddleCenter);
@@ -102,6 +115,26 @@ public class HUDController : MonoBehaviour
         }
     }
 
+    // A radial vignette sprite: transparent in the middle, opaque toward the edges, so
+    // the low-health warning reads as a red border rather than a full-screen wash.
+    private static Sprite BuildVignetteSprite()
+    {
+        const int size = 128;
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        Vector2 c = new Vector2((size - 1) * 0.5f, (size - 1) * 0.5f);
+        float maxD = size * 0.5f;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x, y), c) / maxD; // 0 center .. ~1.4 corner
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((d - 0.55f) / 0.45f));
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+        tex.Apply();
+        tex.wrapMode = TextureWrapMode.Clamp;
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+    }
+
     public void SetVisible(bool visible)
     {
         canvas.enabled = visible;
@@ -111,6 +144,7 @@ public class HUDController : MonoBehaviour
     {
         Health.AnyDamaged += OnAnyDamaged;
         Health.AnyHealed += OnAnyHealed;
+        Health.AnyDied += OnAnyDied;
         CombatDirector.Hit += OnHit;
     }
 
@@ -118,7 +152,18 @@ public class HUDController : MonoBehaviour
     {
         Health.AnyDamaged -= OnAnyDamaged;
         Health.AnyHealed -= OnAnyHealed;
+        Health.AnyDied -= OnAnyDied;
         CombatDirector.Hit -= OnHit;
+    }
+
+    // Kill/death cues for the local player. AnyDied is mirrored to clients, so this
+    // fires on the right peer: the killer hears a kill chime, the victim a death womp.
+    private void OnAnyDied(Combatant victim, Combatant killer)
+    {
+        if (victim != null && victim.IsLocalPlayer)
+            sfx.PlayOneShot(ProceduralSfx.Death);
+        else if (killer != null && killer.IsLocalPlayer && killer != victim)
+            sfx.PlayOneShot(ProceduralSfx.Kill);
     }
 
     private void OnAnyDamaged(Combatant c, float amount)
@@ -135,7 +180,9 @@ public class HUDController : MonoBehaviour
     {
         if (shooter == null || !shooter.IsLocalPlayer) return;
         hitLevel = 1f;
-        if (hitClip != null) sfx.PlayOneShot(hitClip);
+        // Headshots get a distinct bright ding; body hits use the recorded marker clip.
+        AudioClip clip = headshot ? ProceduralSfx.Headshot : hitClip;
+        if (clip != null) sfx.PlayOneShot(clip);
     }
 
     // Fade the feedback effects every frame, independent of the polling below.
@@ -156,11 +203,18 @@ public class HUDController : MonoBehaviour
 
     void Update()
     {
+        // Hide the whole HUD (crosshair, bars, timer) at the main menu and while a
+        // pause/options overlay is up — it should only show during live play.
+        PlayerController pc = PlayerController.Instance;
+        bool replaying = RoundManager.Instance != null && RoundManager.Instance.State == RoundState.Replay;
+        bool inGame = pc != null && !GameMenu.BlocksGameplay && !replaying;
+        canvas.enabled = inGame;
+        if (!inGame) return;
+
         UpdateEffects();
 
         RoundManager rm = RoundManager.Instance;
-        PlayerController pc = PlayerController.Instance;
-        if (rm == null || pc == null) return;
+        if (rm == null) return;
         Combatant c = pc.GetComponent<Combatant>();
         if (c == null) return;
 
@@ -207,5 +261,35 @@ public class HUDController : MonoBehaviour
 
         respawnText.text = (c.Health.IsDead && rm.State == RoundState.Active)
             ? "RESPAWNING..." : "";
+
+        UpdateLifeCues(c, hpPct);
+    }
+
+    // Spawn cue (on the dead→alive transition) and the low-health warning (pulsing
+    // vignette + heartbeat) — all driven from the local player's replicated state.
+    private void UpdateLifeCues(Combatant c, float hpPct)
+    {
+        bool dead = c.Health.IsDead;
+        if (wasDeadLocal && !dead) sfx.PlayOneShot(ProceduralSfx.Spawn);
+        wasDeadLocal = dead;
+
+        bool low = !dead && hpPct > 0f && hpPct < LowHealthPct;
+        if (low)
+        {
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f); // 0..1
+            lowHealthVignette.color = new Color(0.85f, 0.05f, 0.05f, 0.15f + pulse * 0.35f);
+
+            lowHpBeatTimer -= Time.deltaTime;
+            if (lowHpBeatTimer <= 0f)
+            {
+                sfx.PlayOneShot(ProceduralSfx.LowHealth);
+                lowHpBeatTimer = LowHealthBeat;
+            }
+        }
+        else
+        {
+            lowHealthVignette.color = new Color(0.85f, 0.05f, 0.05f, 0f);
+            lowHpBeatTimer = 0f; // beat immediately next time HP drops low
+        }
     }
 }

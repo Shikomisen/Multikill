@@ -9,7 +9,7 @@ overall direction and `Assets/Scripts/Net/` for the code.
 > Movement model for this slice is **owner-authoritative** (players move
 > themselves, replicated via `ClientNetworkTransform`); **combat is fully
 > server-authoritative**. Client prediction/reconciliation + hitscan lag
-> compensation are Phase 1b. Replay is single-player only and off online.
+> compensation are Phase 1b. (Replay is now re-enabled online — see §D.)
 
 ---
 
@@ -91,10 +91,20 @@ Scenes**). Required so clients / MPPM virtual players can sync to `SampleScene`.
 *(Alternative: NetworkManager → NetworkConfig → Enable Scene Management = off — a
 single runtime-built scene doesn't strictly need it.)*
 
-### 7. Bots on/off
-Bots are optional. In `Assets/Scripts/Config/GameConfig.cs`, `BotCount` controls
-how many the server spawns. For pure human PVP set `BotCount = 0`. For quick solo
-testing, leave it as-is. (`RoundTime` is 300s; drop it to ~60s while testing.)
+### 7. Matchmaking / bots
+Bots now **fill the lobby** rather than being a fixed count. When the server starts it
+enters a **matchmaking queue** (state `Matchmaking`): it waits up to
+`GameConfig.QueueDeadline` (30s) for humans to join, ending early if the lobby reaches
+`GameConfig.MatchSize` (8). At the deadline it backfills every empty slot with bots so
+the match always starts with `MatchSize` combatants (fill-once — later joiners just add
+to the roster). Knobs in `Assets/Scripts/Config/GameConfig.cs`:
+- `MatchSize` (8) — target combatants per lobby (humans + bots).
+- `QueueDeadline` (30s) — how long the queue waits before filling.
+- `FillWithBots` (true) — set **false** for pure-human PVP (no backfill).
+
+For quick solo testing, just HOST: after the 30s queue you'll get 1 human + 7 bots.
+(Lower `QueueDeadline` to skip the wait; `RoundTime` is 300s — drop it to ~60s while
+testing.)
 
 That's it — no asmdefs needed (NGO compiles into Assembly-CSharp).
 
@@ -110,19 +120,27 @@ That's it — no asmdefs needed (NGO compiles into Assembly-CSharp).
 > add a new runtime shader later, add it there too, and **rebuild** after changes.
 
 ### Smoke test (single editor)
-Press **Play** → the start menu appears → click **HOST**. Confirm: arena builds,
-your player spawns with a camera, WASD/mouse move + look, LMB shoots, bots take
-damage and die, respawns happen, HUD/scoreboard (TAB) update.
+Press **Play** → the start menu appears → click **HOST**. Confirm the **matchmaking
+queue** appears (`1 / 8 players`, 30s countdown); at the deadline it reports filling 7
+slots and **7 bots spawn**. Then confirm: arena builds, your player spawns with a
+camera, WASD/mouse move + look, LMB shoots, bots take damage and die, respawns happen,
+HUD/scoreboard (TAB) update. (Lower `GameConfig.QueueDeadline` to skip the wait.)
 
 ### Two players (separate processes — see §A.1)
 1. Start instance #1 (the `.exe`, or a ParrelSync clone) → click **HOST**.
 2. Start instance #2 (the Editor, or the other clone) → **JOIN** `127.0.0.1`.
 3. Verify:
+   - Both instances show the **queue** counting `2 / 8`; at the deadline **6 bots**
+     fill and both see the same roster + `MATCH STARTING` callout.
    - Both players see each other move (name tags on opponents).
    - **A shot from one client damages/kills the other, decided server-side**
      (health syncs; no local-only kills; spawn protection works).
-   - Round timer + state (INTERMISSION/ACTIVE) match on both.
+   - Round timer + state (MATCHMAKING/INTERMISSION/ACTIVE) match on both.
    - Class select (B / intermission) applies on next spawn for the right player.
+
+> Tip: join the 2nd instance **before** the host's 30s deadline to see live backfill
+> (queue shows `2 / 8`, 6 bots). Join after and you simply add to the roster (fill is
+> one-shot at the deadline).
 
 > If instance #2 shows a **blank black screen**, you're on MPPM virtual players —
 > switch to a build or ParrelSync clone (§A.1). Separate processes fix it.
@@ -169,6 +187,11 @@ relay with per-dev Steam accounts + App ID 480 — see `Multiplayer-Plan.md` §6
   hitbox — noted as a follow-up.
 - **Health-pack availability** is server-authoritative for healing and synced by
   index on pickup; brief visual flicker under heavy latency is possible.
-- **Replay** is disabled online.
-- Not yet built (later phases): **lobby**, **matchmaking (Steamworks)**,
-  **Steam transport**, dedicated-server start mode.
+- **Replay** is re-enabled online: server records the round, and at round end the
+  best-multikill **first-person POV** highlight is streamed to all clients and played
+  in a synced, **unskippable** `Replay` phase (speed-ramped, slow-mo on kills). Skipped
+  when no one exceeds a 1-kill streak. See `Assets/Scripts/Replay/`.
+- **Matchmaking queue + bot lobby-fill** is built on Unity Transport (local/LAN):
+  queue deadline → backfill to `MatchSize` with bots (fill-once). See §A.7.
+- Not yet built (later phases): **Steamworks matchmaking/lobby browser**,
+  **Steam transport/relay**, dedicated-server start mode, mid-match bot rebalancing.

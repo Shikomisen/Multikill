@@ -29,9 +29,7 @@ public class MultikillMode : IGameMode
             ReplayRecorder.Instance.ConsiderStreakEnd(victim, victim.Streak);
 
         KillResult result = StatsSystem.OnKill(killer, victim);
-
-        if (ReplayRecorder.Instance != null && killer != null && killer != victim)
-            ReplayRecorder.Instance.RecordKill(killer);
+        // Kills are recorded (with the bullet path) in CombatDirector when the shot lands.
         return result;
     }
 

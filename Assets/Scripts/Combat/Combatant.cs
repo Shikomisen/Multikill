@@ -258,7 +258,28 @@ public class Combatant : NetworkBehaviour
             netAmmo.Value = Ammo - 1;
         }
         lastFire = now;
+        if (ReplayRecorder.Instance != null) ReplayRecorder.Instance.NoteAimPitch(Id, dir);
         CombatDirector.FireHitscan(this, origin, dir, w, renderTime);
+    }
+
+    // ---- display name: client asks, server sets (validated + length-clamped) ----
+    public void RequestName(string name)
+    {
+        if (IsServer) ApplyName(name);
+        else if (IsOwner) SetNameServerRpc(name);
+    }
+
+    [ServerRpc]
+    private void SetNameServerRpc(string name) { ApplyName(name); }
+
+    private void ApplyName(string name)
+    {
+        if (!IsServer || string.IsNullOrWhiteSpace(name)) return;
+        string n = name.Trim();
+        // Clamp to the FixedString32Bytes capacity (≤29 bytes) — the sender is untrusted.
+        while (System.Text.Encoding.UTF8.GetByteCount(n) > 28 && n.Length > 0)
+            n = n.Substring(0, n.Length - 1);
+        if (n.Length > 0) netName.Value = new FixedString32Bytes(n);
     }
 
     // ---- class select: client asks, server records ----

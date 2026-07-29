@@ -153,10 +153,17 @@ own machine**, running a build with **App ID 480**. Validates real relay/region 
 ## 7. Recommended build order
 
 1. **Server-authoritative session** (the combat + spawning refactor). Nothing else matters
-   until a networked round works. Test on localhost + simulator.
+   until a networked round works. Test on localhost + simulator. ✅ done (Phase 1/1b).
 2. **Lobby layer** — `LobbyManager` that owns pre-game state and launches the session; wire
    `ClassSelectUI` in as the ready screen.
+   - ✅ **Matchmaking queue + bot lobby-fill** landed (on Unity Transport): `RoundManager`
+     has a `Matchmaking` state that waits `QueueDeadline` then backfills bots to
+     `MatchSize` (fill-once); `ConnectUI` shows the queue panel. This is the queue +
+     roster-fill half of the lobby; a full `LobbyManager` (ready-up, map/mode settings,
+     return-to-lobby) is still to come.
 3. **Matchmaking** — the Play button (quick match + lobby browser). SBMM only after ranks.
+   The local queue/deadline/fill logic is transport-agnostic and slots behind a Steam
+   matchmaker unchanged.
 4. **Steam integration** — swap transport to Steam, lobbies via Steamworks, App ID 480 then
    real App ID.
 5. **(Optional, later)** dedicated headless servers for competitive/ranked.

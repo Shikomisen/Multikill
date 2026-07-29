@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MULTIKILL — Newbie Execution Bible: Art, Animation, Assets & the Heat Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0c0e; --panel:#111318; --panel2:#171a21; --line:#242832;
+  --ink:#d9dce3; --dim:#8b91a0; --faint:#585e6d;
+  --ember:#ff5a1f; --ember2:#ffc94d; --neon:#37e6ff; --leaf:#6fe07a; --volt:#b58cff;
+  --mono:ui-monospace,'Cascadia Code',Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 'Chakra Petch',system-ui,sans-serif;}
+::selection{background:var(--ember);color:#000}
+a{color:var(--neon);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{font-family:'Rajdhani',Impact,'Arial Narrow',sans-serif;letter-spacing:.02em;text-transform:uppercase;line-height:1.1;margin:0 0 .5em}
+h2{font-size:30px;margin-top:0}
+h3{font-size:20px;color:var(--ember2);margin-top:1.6em}
+p{margin:.7em 0}
+strong{color:#fff}
+code{font-family:var(--mono);font-size:.88em;background:#1a1e27;border:1px solid var(--line);border-radius:4px;padding:.1em .35em;color:#ffd9a8}
+pre{background:#0d0f13;border:1px solid var(--line);border-left:3px solid var(--ember);border-radius:6px;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;color:#cfd6e4}
+pre code{background:none;border:0;padding:0;color:inherit}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+th{font-family:'Rajdhani';text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:var(--ember2);text-align:left;border-bottom:2px solid var(--ember);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top;color:var(--ink)}
+td em{color:var(--dim);font-style:normal;font-size:13px}
+tr:hover td{background:#14171d}
+ul,ol{padding-left:22px}
+li{margin:.35em 0}
+/* ---- layout ---- */
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px;display:grid;grid-template-columns:250px 1fr;gap:36px}
+@media(max-width:960px){.wrap{grid-template-columns:1fr}nav.toc{position:static;max-height:none}}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;padding:26px 0 40px;font-size:13.5px}
+nav.toc .tl{display:block;padding:5px 10px;color:var(--dim);border-left:2px solid var(--line);transition:.15s}
+nav.toc .tl:hover{color:#fff;border-color:var(--ember);text-decoration:none;background:#14171d}
+nav.toc .tk{font-family:'Rajdhani';color:var(--faint);font-size:11px;letter-spacing:.15em;margin:14px 0 4px 10px;text-transform:uppercase}
+main{padding:26px 0 120px;min-width:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:30px 34px;margin:0 0 26px;position:relative;overflow:hidden}
+section::before{content:attr(data-k);position:absolute;top:14px;right:18px;font-family:'Rajdhani';font-weight:700;font-size:56px;color:#1c202a;line-height:1;pointer-events:none}
+.sk{display:inline-block;font-family:'Rajdhani';font-weight:700;font-size:12px;letter-spacing:.22em;color:var(--ember);border:1px solid var(--ember);border-radius:3px;padding:2px 9px;margin-bottom:10px}
+/* hero */
+header.hero{grid-column:1/-1;padding:64px 0 38px;text-align:left;border-bottom:1px solid var(--line);margin-bottom:8px;position:relative}
+.logo{font-family:'Rajdhani';font-weight:700;font-size:clamp(52px,9vw,104px);letter-spacing:.03em;line-height:.95;margin:0;
+ background:linear-gradient(90deg,#6a6f7c 0%,#9aa0ad 18%,var(--ember) 46%,var(--ember2) 62%,var(--neon) 100%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase}
+.tag{font-size:17px;color:var(--dim);max-width:820px;margin-top:14px}
+.tag b{color:var(--ember2)}
+.heatline{height:6px;border-radius:3px;margin-top:26px;background:linear-gradient(90deg,#3a3d45 0 24%,var(--ember) 24% 49%,#ff8438 49% 74%,var(--ember2) 74% 99%,#fff 99%);position:relative}
+.heatline i{position:absolute;top:10px;font-size:11px;font-family:'Rajdhani';letter-spacing:.12em;color:var(--faint)}
+/* callouts */
+.call{border:1px solid var(--line);border-left:4px solid var(--neon);background:var(--panel2);border-radius:6px;padding:12px 16px;margin:16px 0;font-size:15px}
+.call.warn{border-left-color:var(--ember)}
+.call.gold{border-left-color:var(--ember2)}
+.call b:first-child{font-family:'Rajdhani';text-transform:uppercase;letter-spacing:.08em;font-size:13px;display:block;margin-bottom:4px;color:var(--neon)}
+.call.warn b:first-child{color:var(--ember)}
+.call.gold b:first-child{color:var(--ember2)}
+/* pills / grids */
+.pill{display:inline-block;background:#1a1e27;border:1px solid var(--line);border-radius:20px;padding:2px 11px;font-size:12.5px;color:var(--dim);margin:2px 3px 2px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.card h4{font-size:16px;color:#fff;margin-bottom:6px}
+.card .sub{font-size:12px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;font-family:'Rajdhani'}
+/* phase chips */
+.ph{display:inline-block;font-family:'Rajdhani';font-weight:700;font-size:12px;border-radius:3px;padding:2px 8px;letter-spacing:.08em;margin-right:6px}
+.ph0{background:#2a2d35;color:#9aa0ad}.ph1{background:#4a2413;color:#ff9a5c}.ph2{background:#5f2c10;color:#ffb066}
+.ph3{background:#7a3a0e;color:#ffd28a}.ph4{background:linear-gradient(90deg,var(--ember),var(--ember2));color:#000}
+kbd{font-family:var(--mono);font-size:12px;background:#20242e;border:1px solid #333a48;border-bottom-width:2px;border-radius:4px;padding:1px 6px;color:#fff}
+.chk li{list-style:none;position:relative;padding-left:26px}
+.chk li::before{content:"";position:absolute;left:0;top:6px;width:14px;height:14px;border:1.5px solid var(--ember);border-radius:3px}
+footer{grid-column:1/-1;color:var(--faint);font-size:13px;padding:30px 0 60px;border-top:1px solid var(--line)}
+/* scroll heat meter — the doc's own streak bar */
+#heat{position:fixed;left:0;top:0;bottom:0;width:5px;background:#15171c;z-index:50}
+#heat i{position:absolute;left:0;bottom:0;width:100%;height:0;background:linear-gradient(0deg,#3a3d45,var(--ember) 45%,var(--ember2) 80%,#fff);transition:height .1s}
+</style>
+</head>
+<body>
+<div id="heat"><i></i></div>
+<div class="wrap">
+
+<header class="hero">
+  <h1 class="logo">Multikill</h1>
+  <p class="tag">The <b>newbie execution bible</b> for your streak-powered FPS — graphics, animation, assets, skins, HUD, sound, and the <b>Heat Pipeline</b> that makes color = power. Written to be read once top-to-bottom, then used forever as a lookup table. Pairs with <code>multikill_range_prototype.html</code>, a playable browser prototype of all 9 signature weapons and the 5/10/15/20 streak phases.</p>
+  <div class="heatline">
+    <i style="left:0">0 · COLD</i><i style="left:24%">5 · HEATING UP</i><i style="left:49%">10 · BLAZING</i><i style="left:74%">15 · UNSTOPPABLE</i><i style="right:0">20 · GODLIKE</i>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="tk">Foundation</div>
+  <a class="tl" href="#s1">01 · The Loop & the Law of Color</a>
+  <a class="tl" href="#s2">02 · Your Execution Roadmap</a>
+  <a class="tl" href="#s3">03 · Unity vs Roblox Strategy</a>
+  <div class="tk">Look & Feel</div>
+  <a class="tl" href="#s4">04 · Art Style Bible</a>
+  <a class="tl" href="#s5">05 · Asset Sourcing Directory</a>
+  <a class="tl" href="#s6">06 · The AI Toolbelt</a>
+  <a class="tl" href="#s7">07 · Animation Without an Animator</a>
+  <div class="tk">The Core Tech</div>
+  <a class="tl" href="#s8">08 · The Heat System Blueprint</a>
+  <a class="tl" href="#s9">09 · The 9 Signature Weapons</a>
+  <a class="tl" href="#s10">10 · HUD & Announcer Design</a>
+  <div class="tk">Production</div>
+  <a class="tl" href="#s11">11 · Working With Fable 5</a>
+  <a class="tl" href="#s12">12 · Sound on a Budget</a>
+  <a class="tl" href="#s13">13 · Budget Plans</a>
+  <a class="tl" href="#s14">14 · Pitfalls & Scope Guardrails</a>
+  <a class="tl" href="#s15">15 · Prototype Checklist</a>
+</nav>
+
+<main>
+
+<section id="s1" data-k="01">
+  <span class="sk">FOUNDATION</span>
+  <h2>The Loop & the Law of Color</h2>
+  <p>MULTIKILL's whole identity fits in one sentence: <strong>every kill makes you visibly, audibly, mechanically hotter — and losing the streak takes it all away.</strong> That sentence is your design compass. Every art, animation, and sound decision in this document exists to serve it.</p>
+
+  <h3>The loop, formalized</h3>
+  <table>
+    <tr><th>Beat</th><th>Player experiences</th><th>Systems firing</th></tr>
+    <tr><td><b>Kill</b></td><td>Hit-marker, crunch, +score, target shatters</td><td>Streak +1, buff tick (+ROF/+DMG), heat value rises</td></tr>
+    <tr><td><b>Build</b></td><td>Gun visibly heats, world regains color, music adds a layer</td><td>Emission intensity, particle rate, saturation all keyed to heat</td></tr>
+    <tr><td><b>Threshold</b></td><td>5/10/15/20: screen slam, announcer, fanfare, weapon transforms</td><td>Phase up → new VFX tier, new HUD state, new buffs</td></tr>
+    <tr><td><b>Risk</b></td><td>Cooling timer visibly ticking; tension</td><td>No kill in window → streak shatters back to zero</td></tr>
+    <tr><td><b>Reset</b></td><td>Color drains, sad stinger, "one more run" itch</td><td>Everything returns to the cold state</td></tr>
+  </table>
+
+  <h3>The Law of Color</h3>
+  <p>Your instinct — <strong>"quite colorless until the streak starts, then fill with color"</strong> — is genuinely strong design, and here's why it works: color becomes <em>information</em>, not decoration. A teammate glancing at your screen can read your streak from saturation alone. Commit to it as a hard rule:</p>
+  <div class="call gold"><b>THE LAW</b> Saturation, emission, particle density, and music layers are all functions of one number: <code>heat = streak / 20</code>. Nothing glows "just because." If it's colorful, the player earned it.</div>
+
+  <h3>The Readability Laws (so it never becomes unplayable)</h3>
+  <p>Big streak effects die the moment they hide an enemy. Borderlands and Roboquest both survive their chaos because they obey these:</p>
+  <ol>
+    <li><strong>Center 30% of the screen stays sacred.</strong> Streak VFX live on the weapon (bottom-right), screen <em>edges</em> (vignette, corner flares), and the HUD — never over the crosshair.</li>
+    <li><strong>Enemies always contrast the palette.</strong> If the world turns orange at high streak, enemy silhouettes/outlines stay cool-toned (or vice versa). Roboquest does this with strong rim-lighting on bots.</li>
+    <li><strong>Additive glow caps.</strong> Clamp bloom/emission so whites never blow out more than ~15% of the frame. Test at phase 4 with 6 targets on screen.</li>
+    <li><strong>Particles have budgets.</strong> Set a hard cap per system (e.g., 60 embers on the gun, 40 per kill burst) and reuse (pool) them.</li>
+    <li><strong>Announcements are brief.</strong> Center-screen text lives ≤ 1.2s, then snaps away. It should feel like a stamp, not a subtitle.</li>
+  </ol>
+</section>
+
+<section id="s2" data-k="02">
+  <span class="sk">FOUNDATION</span>
+  <h2>Your Execution Roadmap (Newbie Edition)</h2>
+  <p>The #1 newbie failure mode isn't lack of talent — it's building in the wrong order. Art before feel, content before core. Follow this order and you cannot get lost:</p>
+
+  <h3>The golden ordering</h3>
+  <table>
+    <tr><th>Stage</th><th>What you build</th><th>Definition of done</th><th>Assets allowed</th></tr>
+    <tr><td><b>1 · Gray-box</b></td><td>Move, shoot hitscan, targets die, streak counts</td><td>Fun to shoot cubes for 5 minutes straight</td><td>Cubes and capsules only. Zero downloads.</td></tr>
+    <tr><td><b>2 · Feel pass</b></td><td>Recoil, screenshake, hit-markers, sounds, muzzle flash</td><td>A friend says "ooh" without being asked</td><td>Placeholder SFX (jsfxr), code-driven anim</td></tr>
+    <tr><td><b>3 · Heat core</b></td><td>Streak → heat → emission/saturation/particles pipeline (Section 8)</td><td>Streak 0 vs 20 look unmistakably different on a gray cube gun</td><td>Still gray-box! Heat must work on ugly art.</td></tr>
+    <tr><td><b>4 · One hero weapon</b></td><td>DRAKEFANG fully skinned through all 4 phases</td><td>A 20-second clip that makes strangers ask "what game is this?"</td><td>1 bought/AI model + your heat pipeline</td></tr>
+    <tr><td><b>5 · HUD & announcer</b></td><td>Streak ring, phase slams, VO, music layers</td><td>Phase-up gives you goosebumps with eyes closed</td><td>Fonts, VO (AI or free), stingers</td></tr>
+    <tr><td><b>6 · Roster & arena</b></td><td>Remaining 8 weapons, one real map</td><td>15-min sessions, no crashes, stable FPS</td><td>Full asset packs</td></tr>
+  </table>
+
+  <div class="call warn"><b>Hard rule</b> You are not allowed to open an asset store until Stage 3 is done. The heat pipeline is your game. A gorgeous gun with no heat response is someone else's game.</div>
+
+  <h3>A realistic 12-week calendar (nights & weekends pace)</h3>
+  <table>
+    <tr><th>Weeks</th><th>Focus</th><th>Fable 5's job that week</th></tr>
+    <tr><td>1–2</td><td>Engine tutorial + gray-box shooter (Stage 1)</td><td>Explain every line of the movement/shooting code you write; fix your errors</td></tr>
+    <tr><td>3–4</td><td>Game feel (Stage 2)</td><td>Generate recoil/screenshake/tween code; tune values with you</td></tr>
+    <tr><td>5–6</td><td>Heat system (Stage 3)</td><td>Write the StreakManager + heat-driven material code from Section 8's spec</td></tr>
+    <tr><td>7–8</td><td>DRAKEFANG hero pass (Stage 4)</td><td>Turn Section 9's spec sheet into shader/particle setup steps; debug import issues</td></tr>
+    <tr><td>9</td><td>HUD + announcer (Stage 5)</td><td>Build the HUD layout code from Section 10; wire VO triggers</td></tr>
+    <tr><td>10–12</td><td>Roster + arena + playtest (Stage 6)</td><td>Batch-generate the other 8 weapons' heat configs; profile performance</td></tr>
+  </table>
+  <p>Slipping is fine — the <em>order</em> is what's non-negotiable.</p>
+</section>
+
+<section id="s3" data-k="03">
+  <span class="sk">FOUNDATION</span>
+  <h2>Unity vs Roblox: One Design, Two Builds</h2>
+  <p>You're shipping on both. The trap is building twice from scratch. The escape is understanding exactly what transfers:</p>
+  <div class="grid2">
+    <div class="card"><span class="sub">Transfers 100%</span><h4>Design & Data</h4><p>Spec sheets, phase thresholds, buff curves, weapon stats tables, VO scripts, palette hex codes, sound files (.wav/.ogg), reference clips. Keep these engine-agnostic in one folder — it's your real source code.</p></div>
+    <div class="card"><span class="sub">Transfers with work</span><h4>Assets</h4><p>Low-poly FBX models + textures import into both (Roblox has per-mesh triangle and texture-size limits — check current docs before buying; stylized low-poly packs fit both). Sounds upload to both. Fonts mostly transfer.</p></div>
+    <div class="card"><span class="sub">Does NOT transfer</span><h4>Code & Shaders</h4><p>Unity = C#, shader graph, VFX/particle systems. Roblox = Luau, no custom shaders — you fake emission with Neon material, lights, ParticleEmitters, Beams, Trails and Highlights. Write logic twice; keep it thin.</p></div>
+    <div class="card"><span class="sub">Decision helper</span><h4>Which first?</h4><p><b>Unity first</b> if the heat-shader look is the soul (it is) — you get real emission + bloom control. <b>Roblox first</b> if you want playtesters and multiplayer this month with zero infra. Honest recommendation: prototype the heat pipeline in Unity, then port the <em>design</em> to Roblox using the fake-emission tricks in Section 8.</p></div>
+  </div>
+  <div class="call"><b>Sanity note</b> Roblox's built-in materials, lighting and moderation rules constrain the look more than Unity — treat the Roblox version as the "arcade cut" of the same design language, not a pixel-match.</div>
+</section>
+
+<section id="s4" data-k="04">
+  <span class="sk">LOOK &amp; FEEL</span>
+  <h2>Art Style Bible — Borderlands × Roboquest, Heat-Reactive</h2>
+  <p>Your target sits between comic-book realism and clean stylization. Here is the recipe, decomposed so you can order the exact ingredients:</p>
+  <h3>The five ingredients of the look</h3>
+  <table>
+    <tr><th>Ingredient</th><th>Borderlands does</th><th>Roboquest does</th><th>MULTIKILL rule</th></tr>
+    <tr><td><b>Shapes</b></td><td>Chunky, exaggerated proportions</td><td>Simple, readable silhouettes</td><td>Guns are 20–30% chunkier than real; every weapon readable as a black silhouette</td></tr>
+    <tr><td><b>Surfaces</b></td><td>Hand-inked texture detail, hatching</td><td>Near-flat colors, subtle gradients</td><td>Flat/gradient base + <em>sparse</em> ink details (panel lines, wear at edges). No photoreal textures.</td></tr>
+    <tr><td><b>Outlines</b></td><td>Heavy black ink outlines</td><td>Thin/none, relies on rim light</td><td>Thin dark outline OR strong rim light — pick one per platform (outline shader in Unity; Highlight instance in Roblox)</td></tr>
+    <tr><td><b>Color</b></td><td>Saturated everywhere</td><td>Bright zone accents</td><td><b>Earned color</b>: world sits at 10–20% saturation cold, climbs to ~110% at phase 4</td></tr>
+    <tr><td><b>Light/VFX</b></td><td>Painterly explosions</td><td>Crisp additive shapes</td><td>Crisp additive sprites + emissive materials; painterly only for phase-4 "overdrive" moments</td></tr>
+  </table>
+
+  <h3>The Desaturation Curve — pin this above your desk</h3>
+  <table>
+    <tr><th>Streak</th><th>Phase</th><th>World saturation</th><th>Weapon emission</th><th>Ambient particles</th><th>Music layers</th></tr>
+    <tr><td>0–4</td><td><span class="ph ph0">COLD</span></td><td>~8%</td><td>0 (glow channels visible as dark inlays)</td><td>None</td><td>Faint drone only</td></tr>
+    <tr><td>5–9</td><td><span class="ph ph1">PHASE 1</span></td><td>~35%</td><td>Low (accents smolder)</td><td>Wisps from vents, ~×0.4 rate</td><td>+ bass pulse</td></tr>
+    <tr><td>10–14</td><td><span class="ph ph2">PHASE 2</span></td><td>~65%</td><td>Medium, visible in daylight</td><td>×0.8, first weapon-specific FX (arcs, wisps, flames)</td><td>+ kick heartbeat</td></tr>
+    <tr><td>15–19</td><td><span class="ph ph3">PHASE 3</span></td><td>~90%</td><td>High + pulsing</td><td>×1.3, aura around weapon, edge-of-screen flare</td><td>+ arp melody</td></tr>
+    <tr><td>20+</td><td><span class="ph ph4">PHASE 4</span></td><td>110% + slight contrast</td><td>Overdrive + extra geometry unfolds</td><td>×2, environment reacts (wall strips take weapon color)</td><td>+ full pulse, faster BPM</td></tr>
+  </table>
+  <div class="call"><b>Why saturation, not brightness</b> Post-process saturation is one slider (Unity: Color Adjustments in a URP Volume; Roblox: <code>ColorCorrectionEffect.Saturation</code> from −1 → 0/+0.1; browser prototype: a CSS <code>saturate()</code> filter). One number, whole world responds. That is the cheapest "wow" in this entire document.</div>
+
+  <h3>Palette tokens (steal these)</h3>
+  <p><span class="pill">Base metal #1b1c20</span><span class="pill">Panel #26282e</span><span class="pill">Grip #101114</span><span class="pill">Bone UI #d9dce3</span><span class="pill">Ember #ff5a1f</span><span class="pill">Flame tip #ffc94d</span><span class="pill">Neon cyan #37e6ff</span><span class="pill">Neon magenta #ff3df0</span><span class="pill">Volt #7fd0ff</span><span class="pill">Leaf #6fe07a</span><span class="pill">Spirit #b9ffd0</span><span class="pill">Void #a54dff</span><span class="pill">Frost #bfefff</span><span class="pill">Solar #ffd764</span><span class="pill">Glitch RGB #ff2255/#22ffcc</span></p>
+  <p>Rule of thumb: each weapon owns <strong>one accent + one "tip" color</strong> (the hottest point of its gradient). Everything else on the gun is the shared neutral metal set — that's what makes the roster feel like one game.</p>
+</section>
+
+<section id="s5" data-k="05">
+  <span class="sk">LOOK &amp; FEEL</span>
+  <h2>Asset Sourcing Directory — Cheap, Legal, Style-Matched</h2>
+  <p>Everything below is established and beginner-friendly. <strong>Always read the license per item</strong> (CC0 = do anything; CC-BY = credit the author; "royalty-free" ≠ "free"). Prices shift — treat tiers as guides and check before buying.</p>
+  <h3>3D models — weapons, props, environments</h3>
+  <table>
+    <tr><th>Source</th><th>Cost</th><th>Why it fits MULTIKILL</th></tr>
+    <tr><td><b>Kenney.nl</b></td><td>Free (CC0)</td><td>Huge clean low-poly packs (Blaster Kit, Prototype textures). Perfect gray-box → styled bridge. Zero license anxiety.</td></tr>
+    <tr><td><b>Quaternius</b></td><td>Free (CC0)</td><td>Stylized low-poly guns/characters/props, very Roboquest-adjacent.</td></tr>
+    <tr><td><b>KayKit (Kay Lousberg)</b></td><td>Free/cheap</td><td>Charming low-poly sets; great for arena props.</td></tr>
+    <tr><td><b>OpenGameArt / itch.io asset section</b></td><td>Free–$15</td><td>Grab-bag; filter hard by license and poly count. itch.io has excellent stylized FPS arms/weapon packs.</td></tr>
+    <tr><td><b>Sketchfab (downloadable, license-filtered)</b></td><td>Free–$$</td><td>Filter: Downloadable + CC0/CC-BY + low-poly. Inspect tri-count before falling in love.</td></tr>
+    <tr><td><b>Synty POLYGON packs</b></td><td>$ (deep sales are common)</td><td>The de-facto stylized indie look; whole coherent worlds. Sci-fi/military packs match your vibe.</td></tr>
+    <tr><td><b>Unity Asset Store</b></td><td>Free–$$</td><td>Sort by rating; frequent sales. Look for "stylized weapon pack", "FPS arms + animations".</td></tr>
+    <tr><td><b>Roblox Creator Store</b></td><td>Free–$$</td><td>Meshes/models in-platform. <b>Caution:</b> free models can hide junk or malicious scripts — delete all Scripts inside anything you take, keep only geometry.</td></tr>
+  </table>
+  <h3>Textures, materials, decals</h3>
+  <table>
+    <tr><td><b>Poly Haven / ambientCG</b></td><td>Free (CC0)</td><td>PBR textures + HDRIs for lighting tests. Downres and flatten them for the stylized look.</td></tr>
+    <tr><td><b>Kenney prototype textures</b></td><td>Free</td><td>The classic orange/gray grid — your entire Stage 1–3 world.</td></tr>
+  </table>
+  <h3>VFX, UI, fonts</h3>
+  <table>
+    <tr><td><b>Unity particle packs</b> (free "Particle Pack", plus stylized VFX packs on the store)</td><td>Free–$</td><td>Muzzle flashes, hits, explosions to dissect and recolor per weapon accent.</td></tr>
+    <tr><td><b>Kenney UI packs / Game-icons.net</b></td><td>Free (CC0 / CC-BY)</td><td>Icons for buffs, ammo, medals. Game-icons.net is a goldmine for streak medal icons.</td></tr>
+    <tr><td><b>Google Fonts</b></td><td>Free</td><td>HUD-perfect families: <em>Rajdhani, Chakra Petch, Orbitron, Teko, Russo One</em>. (This doc uses Rajdhani/Chakra Petch.)</td></tr>
+  </table>
+  <div class="call warn"><b>License hygiene, once</b> Make <code>ASSETS.md</code> in your repo. Every import gets one line: name — source URL — license — allowed uses. Five seconds now saves a takedown later, and both storefronts (Steam later? Roblox now) will ask.</div>
+</section>
+
+<section id="s6" data-k="06">
+  <span class="sk">LOOK &amp; FEEL</span>
+  <h2>The AI Toolbelt — What It's Actually Good For</h2>
+  <p>AI tools are force multipliers with sharp edges. The honest state of play, category by category:</p>
+  <table>
+    <tr><th>Job</th><th>Tools to try</th><th>Reality check</th></tr>
+    <tr><td><b>Text/image → 3D model</b></td><td>Meshy, Tripo, Luma Genie; (higher-end: Kaedim)</td><td>Great for <em>concepting and background props</em>. Raw output has messy topology/UVs — expect a Blender cleanup pass (Decimate modifier, re-bake texture). For hero first-person guns, hand-picked marketplace models usually beat raw AI meshes; AI shines for generating 10 skin <em>concepts</em> fast.</td></tr>
+    <tr><td><b>Concept art & skin ideation</b></td><td>Any strong image model; Stable Diffusion + ControlNet (pose/lineart) for consistency; Scenario/Layer for game-asset-tuned generation</td><td>This is the sweet spot. Generate 20 "dragon machine gun, stylized, orthographic side view" concepts, pick one, hand it to Fable 5 with Section 9's template to turn into a build spec.</td></tr>
+    <tr><td><b>Animation from video (mocap)</b></td><td>DeepMotion, Rokoko Video, Plask, Move One</td><td>Film yourself, get a humanoid animation. Good for character/emote work; overkill for FPS viewmodels (see Section 7 — code beats mocap there).</td></tr>
+    <tr><td><b>AI-assisted keyframing</b></td><td>Cascadeur</td><td>Physics-aware posing; free tier historically. The best "I can't animate but I can pose" tool.</td></tr>
+    <tr><td><b>Announcer voice</b></td><td>ElevenLabs and similar TTS</td><td>Excellent for the MULTIKILL announcer. Generate 2–3 takes per line from Section 10's script, pitch down ~2 semitones, compress. Check the tool's commercial-use terms for your tier.</td></tr>
+    <tr><td><b>SFX / music</b></td><td>SFX: jsfxr, ChipTone, rFXGen (procedural, free). Music gen tools exist but <b>read commercial licensing carefully</b></td><td>For music, layered royalty-free stems (Section 12) are safer and better fit the "layers unlock per phase" design anyway.</td></tr>
+    <tr><td><b>Code, shaders, specs</b></td><td>Fable 5 (Section 11)</td><td>Your highest-leverage tool by far. Entire pipeline in Section 8 is Fable-5-buildable.</td></tr>
+  </table>
+  <div class="call gold"><b>The AI asset workflow that actually works</b> 1) Image model → 20 concepts → pick 1. 2) Meshy/Tripo from that image → rough mesh. 3) Blender: Decimate to ~5–8k tris, fix silhouette, flat-color the materials. 4) Tag glow zones as separate material slots (critical for the heat pipeline). 5) Import; Fable 5 writes the heat bindings. Steps 3–4 are the skill worth learning — a weekend of Blender tutorials covers it.</div>
+</section>
+
+<section id="s7" data-k="07">
+  <span class="sk">LOOK &amp; FEEL</span>
+  <h2>Animation Without Being an Animator</h2>
+  <p>Secret most newbies miss: <strong>great FPS viewmodel animation is mostly code, not keyframes.</strong> Sway, bob, recoil, ADS, inspect-tilt — all procedural. The browser prototype shipped with this doc does 100% of its weapon motion in ~40 lines of math.</p>
+  <h3>The procedural viewmodel stack (order of layers)</h3>
+  <pre><code>// Pseudocode — ask Fable 5 for the C# (Unity) or Luau (Roblox) version verbatim
+sway    = lag behind mouse delta        // pos += (targetFromMouse - pos) * 8 * dt
+bob     = sin(walkTime*10)*0.012 (y) + cos(walkTime*5)*0.008 (x), scaled by speed
+recoil  = on shoot: kickZ += 0.06; kickPitch += weapon.recoil
+          each frame: kick values spring back toward 0 (lerp * ~12 * dt)
+ads     = lerp weapon toward centered pose + lerp camera FOV down
+reload  = 3 tweens: drop+tilt (0.25s) → hold (t) → raise (0.2s), play clicks at each
+switch  = drop old (0.15s) → swap mesh → raise new (0.2s)</code></pre>
+  <h3>When you DO need real animations</h3>
+  <table>
+    <tr><th>Need</th><th>Cheapest good answer</th></tr>
+    <tr><td>Humanoid enemies/characters</td><td><b>Mixamo</b> — free auto-rig + hundreds of animations. Retargets into Unity easily; Roblox needs conversion to its rig (R15) — search "Mixamo to Roblox" workflows.</td></tr>
+    <tr><td>First-person arms + gun anims</td><td>Buy an "FPS animations pack" (Unity store / itch.io) — reload/inspect/fire sets for generic rigs, cheaper than commissioning.</td></tr>
+    <tr><td>Custom poses / fixes</td><td><b>Cascadeur</b> (AI-assist) or Blender keyframes for 1–2 second clips only.</td></tr>
+    <tr><td>Tweens in engine</td><td>Unity: <b>DOTween</b> (free) for HUD/weapon micro-motion. Roblox: built-in <b>TweenService</b>. Both map 1:1 to the tween calls in the prototype's JS.</td></tr>
+  </table>
+  <h3>Heat animations ≠ keyframes either</h3>
+  <p>The "gun heats up" animation is <em>parameter animation</em>: emission intensity, particle emission rate, light brightness, UV scroll speed — each is just <code>lerp(base, max, heat)</code> evaluated every frame, plus a sine pulse. This is why Stage 3 of the roadmap needs no art: the animation system is a math function.</p>
+</section>
+
+<section id="s8" data-k="08">
+  <span class="sk">CORE TECH</span>
+  <h2>The Heat System Blueprint</h2>
+  <p>This is the one system that <em>is</em> your game. Build it once, cleanly, and every weapon becomes a config file.</p>
+  <h3>Architecture (engine-agnostic)</h3>
+  <pre><code>StreakManager (one, global)
+  streak:int, heat:float(0–1 = streak/20 clamped), phase:int(0–4)
+  onKill() → streak++, restart decay timer, maybe phaseUp()
+  onDecay() → streak=0, broadcast StreakLost
+  events: KillRegistered, PhaseChanged(new), StreakLost
+
+WeaponHeatController (one per equipped weapon)
+  listens to StreakManager
+  every frame: 
+    e = phaseEmission[phase] * (0.85 + 0.15*sin(t*4))   // pulse
+    for m in heatMaterials: m.emissionIntensity = e
+    particles.rate = baseRate * phaseParticle[phase]
+    accentLight.intensity = heat * 1.5
+  on PhaseChanged: play transform anim, enable phase-gated FX groups, spawn overdrive geo at 4
+
+WorldHeatController (one)
+  saturationVolume = lerp(cold, hot, heat)
+  music.layers = phase; environment strips tint toward weapon accent * heat</code></pre>
+  <h3>Unity implementation notes</h3>
+  <ul>
+    <li><b>Emission:</b> URP/Lit material → enable Emission. Drive at runtime with <code>mat.SetColor("_EmissionColor", accent * intensity)</code> (use a <code>MaterialPropertyBlock</code> per-renderer to avoid material duplication). Intensity above 1 = HDR → picked up by Bloom.</li>
+    <li><b>Bloom:</b> URP Volume → Bloom. Keep threshold ~1 so only earned emission blooms.</li>
+    <li><b>Saturation:</b> same Volume → Color Adjustments → Saturation, lerped −85 → +10 by heat.</li>
+    <li><b>Particles:</b> Particle System <code>emission.rateOverTime</code> set from the controller; make one prefab per weapon FX and recolor via Start Color.</li>
+    <li><b>Phase transform:</b> keep phase-gated bits (arcs, wisps, overdrive geo) as disabled child objects; PhaseChanged enables them with a scale-in tween.</li>
+  </ul>
+  <h3>Roblox implementation notes (no custom shaders — fake it beautifully)</h3>
+  <ul>
+    <li><b>"Emission":</b> heat parts use <b>Neon</b> material; lerp their <code>Color</code> from near-black toward accent with heat (<code>Color3:Lerp</code>). Add a <b>PointLight</b> inside the gun, <code>Brightness = heat*2</code>.</li>
+    <li><b>Particles:</b> <code>ParticleEmitter.Rate/Size/Color</code> keyed to phase; <b>Beam</b> for energy arcs; <b>Trail</b> on the muzzle for tracers.</li>
+    <li><b>Outline/rim:</b> a <b>Highlight</b> instance, <code>FillTransparency=1</code>, OutlineColor = accent, outline transparency lerped by heat.</li>
+    <li><b>Saturation:</b> <code>ColorCorrectionEffect.Saturation</code> from −0.85 → +0.05 by heat (put it in Lighting; tween it).</li>
+    <li><b>Networking:</b> streak lives on the <b>server</b>; replicate only <code>streak</code> (an IntValue/attribute) and let each client compute its own visuals — never replicate per-frame effects.</li>
+  </ul>
+  <div class="call"><b>The material-slot trick (do this before buying any model)</b> A model is heat-ready only if its glow zones (vents, strips, coils, runes) are <b>separate material slots</b> from the body. Check the store screenshots/material count before purchase, or plan 20 minutes in Blender to split them. This single habit is the difference between "the whole gun glows like a lightbulb" and the DRAKEFANG crevice-fire look you want.</div>
+</section>
+
+<section id="s9" data-k="09">
+  <span class="sk">CORE TECH</span>
+  <h2>The 9 Signature Weapons — Full Spec Sheets</h2>
+  <p>These are the exact specs implemented in <code>multikill_range_prototype.html</code> (keys <kbd>1</kbd>–<kbd>9</kbd>). Each sheet is written so you can paste it straight into Fable 5 with the template in Section 11 and get engine setup steps back. Format: <em>silhouette → materials → per-phase FX → phase names → sound identity</em>.</p>
+
+  <h3>1 · DRAKEFANG — Dragon Machine Gun <span class="pill">#ff5a1f → #ffc94d</span></h3>
+  <ul>
+    <li><b>Silhouette:</b> heavy boxy receiver, thick barrel ending in a sculpted dragon-head muzzle (horns, jaw), dorsal scale plates, deep side vents ("crevices").</li>
+    <li><b>Materials:</b> dark bronze/iron body; crevice strips + jaw interior + eye gems are the heat slots.</li>
+    <li><b>Phases:</b> <span class="ph ph1">EMBERS STIR</span> crevices smolder dull orange, stray embers drift. <span class="ph ph2">KINDLED</span> scales edge-light, ember rate up, muzzle breathes faint heat-haze. <span class="ph ph3">DRAGONFIRE</span> flame licks from vents, eyes ignite, fire-tinted tracers. <span class="ph ph4">APEX DRAGON</span> mane of fire fins unfolds along the spine, jaw pours flame between bursts, kills detonate in fire novas.</li>
+    <li><b>Sound:</b> meaty mid-thump; add crackle layer from phase 2; low dragon-growl swell on phase-up.</li>
+  </ul>
+
+  <h3>2 · VOIDLINE — Blackout Neon Sniper <span class="pill">#37e6ff / #ff3df0</span></h3>
+  <ul>
+    <li><b>Silhouette:</b> long, thin, angular; oversized scope; skeletal stock. 90% matte black.</li>
+    <li><b>Materials:</b> matte black body; razor-thin cyan/magenta strips along barrel, scope ring, and stock cuts are the heat slots.</li>
+    <li><b>Phases:</b> <span class="ph ph1">SIGNAL FOUND</span> strips wake to a dim glow. <span class="ph ph2">NEON PULSE</span> light travels the strips in waves; scope lens holo tint. <span class="ph ph3">AFTERIMAGE</span> shots leave lingering neon trails; holo ring spins at the muzzle. <span class="ph ph4">GHOST PROTOCOL</span> three holographic blades orbit the barrel; a bullet's path stays drawn in light for a second.</li>
+    <li><b>Sound:</b> sharp crack + long airy tail; phase 4 adds a crystalline "shimmer" after each shot.</li>
+  </ul>
+
+  <h3>3 · ARC-7 TEMPEST — Energy Rifle <span class="pill">#7fd0ff / #b58cff</span></h3>
+  <ul>
+    <li><b>Silhouette:</b> exposed core cylinder, three coil rings around the barrel, forked prong muzzle.</li>
+    <li><b>Phases:</b> P1 core hums, coils tick as they start to spin. P2 coils spin with heat, arcs snap between prongs. P3 lightning crawls the whole body; tracers become jagged bolts. P4 a storm halo forms around the muzzle; every kill chains a visible arc to the next nearest target.</li>
+    <li><b>Sound:</b> zappy saw-drop per shot; constant sub-hum that rises with heat.</li>
+  </ul>
+
+  <h3>4 · CINDERSIX — Combustion Revolver <span class="pill">#ff5a1f / #ffd764</span></h3>
+  <ul>
+    <li><b>Silhouette:</b> big-frame revolver, vented slide/barrel shroud, exposed 6-round drum.</li>
+    <li><b>Phases:</b> P1 vent slits smolder. P2 each shot spits sparks; drum chambers glow as they rotate. P3 a steady flame plume rides the slide; fanning shots leaves fire rings. P4 the whole drum ignites — a rotating crown of fire; final chamber of each cylinder fires an explosive round.</li>
+    <li><b>Sound:</b> dry snap → progressively bassier; phase 4 shots get a small explosion tail.</li>
+  </ul>
+
+  <h3>5 · VERDANT WHISPER — Mystic Nature DMR <span class="pill">#6fe07a / #b9ffd0</span></h3>
+  <ul>
+    <li><b>Silhouette:</b> elegant wooden marksman rifle, living vines wrapped around barrel, leaf clusters at the stock.</li>
+    <li><b>Phases:</b> P1 vines green up, single leaves flutter loose. P2 rune-carvings light spirit-green; petals drift on idle. P3 two spirit wisps orbit the gun; kills bloom flowers on the target. P4 a spectral blossom opens at the muzzle; shots trail petals and every 5th kill releases a spirit stag silhouette that sprints across the arena edge (screen-edge, never center!).</li>
+    <li><b>Sound:</b> soft crack + wooden knock; wind-chime shimmer layer grows with heat.</li>
+  </ul>
+
+  <h3>6 · PERMAFROST — Cryo SMG <span class="pill">#bfefff</span> <em>(house design)</em></h3>
+  <ul><li>Compact SMG growing ice crystals along the shroud as heat builds (yes — inverse-theming heat as deep-freeze). P1 frost film; P2 crystal shards lengthen, cold mist falls; P3 frozen tracers, shatter-kills; P4 orbiting ice shards + brief freeze-frame flash on multikills.</li></ul>
+
+  <h3>7 · EVENT HORIZON — Void Shotgun <span class="pill">#a54dff</span> <em>(house design)</em></h3>
+  <ul><li>Double-barrel around a caged singularity orb. P1 orb wakes, slow ring spin; P2 nearby particles begin falling <em>into</em> the orb; P3 kills implode before exploding; P4 counter-rotating gravity rings, pellets curve slightly toward targets, screen edges bend (subtle chromatic pull).</li></ul>
+
+  <h3>8 · HELIOS LANCE — Solar Marksman <span class="pill">#ffd764</span> <em>(house design)</em></h3>
+  <ul><li>Gold-trimmed beam DMR with a sun-core sphere and radiator fins. P1 fins warm; P2 lens-flare muzzle bloom; P3 beam tracers thicken to light-lances; P4 a corona ring pulses at the muzzle and kills flash a dawn-flare on the horizon strip.</li></ul>
+
+  <h3>9 · GLITCH.EXE — Databreach Burst Rifle <span class="pill">#ff2255 / #22ffcc</span> <em>(house design)</em></h3>
+  <ul><li>Angular rifle with RGB-split ghost shells. P1 faint red/cyan ghost offset; P2 panels jitter, pixel-square particles; P3 model micro-teleports between shots, burst SFX bit-crushes; P4 full chromatic clone trio, kill feed "corrupts", targets dissolve into pixels.</li></ul>
+
+  <div class="call gold"><b>Pattern to notice</b> Every weapon = <em>one base gun + heat slots + 4 escalating FX groups + 4 phase names + 1 sound layer recipe</em>. That's a data schema, not 9 art projects. Build DRAKEFANG's pipeline; the other 8 are configs.</div>
+</section>
+
+<section id="s10" data-k="10">
+  <span class="sk">CORE TECH</span>
+  <h2>HUD & Announcer Design</h2>
+  <h3>HUD hierarchy (what may live where)</h3>
+  <table>
+    <tr><th>Zone</th><th>Elements</th><th>Heat behavior</th></tr>
+    <tr><td>Center</td><td>Crosshair, hit-markers, brief phase slam</td><td>Crosshair evolves shape per phase; slams ≤1.2s then gone</td></tr>
+    <tr><td>Mid-right</td><td><b>Streak ring</b>: big number, progress arc to next phase, phase name, cooling warning</td><td>Ring stroke = weapon accent; pulses harder each phase</td></tr>
+    <tr><td>Bottom-right</td><td>Weapon card: name, ammo, phase pips</td><td>Card border/glow saturates with heat</td></tr>
+    <tr><td>Bottom-left</td><td>Buff readout (+DMG/+ROF/+RLD)</td><td>Ticks up with a small pop per kill</td></tr>
+    <tr><td>Top-left / top-right</td><td>Score/mult · kill feed</td><td>Feed entries tint at high phases</td></tr>
+    <tr><td>Bottom-center</td><td>20-tick streak timeline with markers at 5/10/15/20</td><td>Ticks fill; markers flare on phase-up</td></tr>
+    <tr><td>Screen edges</td><td>Vignette + corner flares</td><td>Tint toward accent; phase-4 slow chromatic breathe</td></tr>
+  </table>
+  <h3>The announcer script (record/generate these)</h3>
+  <table>
+    <tr><th>Trigger</th><th>Line</th><th>Delivery</th></tr>
+    <tr><td>Phase 1 (5)</td><td>Weapon phase name — e.g. "Embers stir." / generic "Heating up!"</td><td>Low, restrained</td></tr>
+    <tr><td>Phase 2 (10)</td><td>"Kindled!" / "Blazing!"</td><td>+energy</td></tr>
+    <tr><td>Phase 3 (15)</td><td>"Dragonfire!" / "Unstoppable!"</td><td>Big</td></tr>
+    <tr><td>Phase 4 (20)</td><td>"APEX DRAGON." / "GODLIKE."</td><td>Maximum gravitas, slight slow-down</td></tr>
+    <tr><td>Every +5 past 20</td><td>"Legendary — twenty-five!" …</td><td>Escalating disbelief</td></tr>
+    <tr><td>Chain kills ≤2s</td><td>"Double kill / Triple kill / MULTIKILL / MEGA KILL / M-M-MONSTER KILL"</td><td>Classic arena cadence</td></tr>
+    <tr><td>Streak lost</td><td>"Streak lost." (cold, flat)</td><td>The dagger</td></tr>
+  </table>
+  <p><b>Processing chain:</b> pitch −2 semitones → compressor (fast attack) → light saturation → 60–90ms slap delay at −14dB. Duck the music −8dB for 1.2s whenever the announcer speaks (the prototype does this).</p>
+</section>
+
+<section id="s11" data-k="11">
+  <span class="sk">PRODUCTION</span>
+  <h2>Working With Fable 5 — Your Prompt Playbook</h2>
+  <p>Fable 5 is your programmer, tech artist, and producer. It cannot see your screen or run your engine, so leverage comes from <strong>what you paste in</strong>. Golden inputs: exact spec sheets (Section 9), exact error text, small code files, screenshots, and one goal per message. Copy these templates verbatim:</p>
+  <h3>T1 — System build (the heat pipeline)</h3>
+  <pre><code>You are my senior Unity (URP) gameplay programmer. Build the heat pipeline from this spec:
+[paste the Section 8 architecture block]
+Constraints: Unity 2022 LTS, URP, no paid assets, MaterialPropertyBlock for emission,
+events via C# Action. Deliver: StreakManager.cs, WeaponHeatController.cs, WorldHeatController.cs,
+plus exact editor setup steps a beginner can follow (every checkbox named).</code></pre>
+  <h3>T2 — Weapon skin from spec sheet</h3>
+  <pre><code>Here is a weapon spec sheet from my design bible: [paste DRAKEFANG sheet].
+I own this model: [screenshot + list its material slots].
+Give me: (1) which slots become heat slots, (2) URP material settings per slot,
+(3) a particle system recipe per phase (shape, rate, size, color hex, lifetime),
+(4) the phase-gated child-object hierarchy, (5) the config entry for my WeaponHeatController.</code></pre>
+  <h3>T3 — Roblox port of a Unity feature</h3>
+  <pre><code>This works in my Unity build: [describe/paste]. Port the DESIGN to Roblox using only:
+Neon parts, PointLight, ParticleEmitter, Beam, Trail, Highlight, ColorCorrectionEffect,
+TweenService, server-owned streak with client-side visuals. Write the Luau (module scripts),
+and tell me exactly where each instance lives in the hierarchy.</code></pre>
+  <h3>T4 — Error surgery</h3>
+  <pre><code>Error on line X: [paste EXACT console error + stack trace]
+File: [paste the whole file, not a fragment]. What's wrong, why, and the fixed file.</code></pre>
+  <h3>T5 — Juice pass</h3>
+  <pre><code>Here's my current fire function + a 10s gameplay clip description: [paste/describe].
+Make it 2× juicier without new assets: recoil spring numbers, screenshake curve,
+sound layering, hit-pause ms, muzzle light values. Give exact numbers, not adjectives.</code></pre>
+  <h3>T6 — Asset shopping list</h3>
+  <pre><code>Budget $X. From Section 5-style sources, give me a concrete shopping list to build
+[the arena / the enemy roster / UI], with license type per item and how each maps to
+my Borderlands×Roboquest style tokens: [paste Section 4 palette pills].</code></pre>
+  <h3>T7 — VFX reverse-engineer</h3>
+  <pre><code>[attach reference clip frames or screenshots]
+Break this effect into engine primitives (sprites, particles, lights, post) with a
+build order, then adapt the colors to my weapon accent #____ and heat phases 1–4.</code></pre>
+  <h3>T8 — The prototype hand-off</h3>
+  <pre><code>Attached is multikill_range_prototype.html (a working browser prototype of my game's
+heat system). Read the WEAPONS config and the StreakManager section. Recreate weapon
+[N] in [Unity C# / Roblox Luau], matching timings, colors, phase thresholds, and the
+buff formulas exactly.</code></pre>
+  <div class="call"><b>Iteration rhythm that works</b> One feature per conversation → run it → paste result/error → refine → <em>commit to git</em> → next feature. Never ask for "the whole game"; ask for the next 30 lines that make today's build better than yesterday's.</div>
+</section>
+
+<section id="s12" data-k="12">
+  <span class="sk">PRODUCTION</span>
+  <h2>Sound on a Budget</h2>
+  <table>
+    <tr><th>Need</th><th>Source</th><th>Notes</th></tr>
+    <tr><td>Gunshots, impacts, UI</td><td><b>Sonniss GDC bundles</b> (huge free royalty-free packs), <b>Freesound</b> (filter CC0), <b>Zapsplat</b></td><td>Layer, don't search for "the perfect one": <em>crack (transient) + body (mid thump) + tail (room) + character (weapon flavor)</em>.</td></tr>
+    <tr><td>Placeholder SFX in seconds</td><td><b>jsfxr / ChipTone / rFXGen</b></td><td>Procedural retro generators — perfect for Stage 1–3.</td></tr>
+    <tr><td>Announcer</td><td>AI TTS (Section 6) or a friend + phone in a duvet fort</td><td>Processing chain in Section 10 does the heavy lifting.</td></tr>
+    <tr><td>Music</td><td>Royalty-free stem packs; Kevin MacLeod (CC-BY) for placeholders</td><td>Your design wants <b>stems</b>: drone / bass / drums / lead as separate files, one unlocking per phase. Search "music stems royalty free".</td></tr>
+  </table>
+  <p><b>Heat in audio, cheaply:</b> keep one "heat layer" loop per weapon family (crackle for fire, hum for energy, chimes for nature, wind for frost, static for glitch) and ride its volume with <code>heat</code>. One fader = the whole gun feels alive.</p>
+</section>
+
+<section id="s13" data-k="13">
+  <span class="sk">PRODUCTION</span>
+  <h2>Budget Plans</h2>
+  <div class="grid2">
+    <div class="card"><span class="sub">$0 — proof it's fun</span><h4>The Free Run</h4><p>Kenney/Quaternius models · jsfxr + Sonniss/Freesound audio · Mixamo characters · Google Fonts · procedural viewmodel anims · TTS announcer free tier · Blender for cleanup. Fully covers roadmap Stages 1–5.</p></div>
+    <div class="card"><span class="sub">~$100 — looks like a product</span><h4>The Focused Spend</h4><p>1 stylized weapon pack (heat-slot-friendly) · 1 Synty-style environment pack (on sale) · 1 stylized VFX pack · announcer TTS credits · optional FPS arms/anim pack. Spend nothing until roadmap Stage 4.</p></div>
+  </div>
+  <p style="margin-top:12px">Past that (~$300 tier): a second environment biome, a proper music stem pack, and commissioning <em>one</em> hero skin (the DRAKEFANG) from an itch.io/ArtStation artist to set the quality bar the rest chase.</p>
+</section>
+
+<section id="s14" data-k="14">
+  <span class="sk">PRODUCTION</span>
+  <h2>Pitfalls & Scope Guardrails</h2>
+  <ol>
+    <li><b>Art before feel.</b> If shooting cubes isn't fun, shooting dragons won't be. (Roadmap order is law.)</li>
+    <li><b>The 10th weapon before the 1st is perfect.</b> One hero weapon through all 4 phases > nine half-guns.</li>
+    <li><b>Buying models without material slots.</b> See Section 8's material-slot trick — check before checkout.</li>
+    <li><b>Raw AI meshes in first-person.</b> They live 30cm from the camera; topology sins are visible. Cleanup pass or marketplace model.</li>
+    <li><b>Unbounded particles.</b> Pool + cap everything; profile at phase 4 with max targets.</li>
+    <li><b>Center-screen VFX.</b> Re-read the Readability Laws whenever an effect feels awesome but you start missing shots.</li>
+    <li><b>License amnesia.</b> ASSETS.md, one line per import, day one.</li>
+    <li><b>Roblox free-model scripts.</b> Strip every Script/LocalScript from anything you take from the Creator Store.</li>
+    <li><b>Replicating VFX over the network.</b> Replicate the streak <em>number</em>; each client renders its own fire.</li>
+    <li><b>Multiplayer too early.</b> The loop is single-player-provable. Nail it vs bots/targets, then network it.</li>
+  </ol>
+</section>
+
+<section id="s15" data-k="15">
+  <span class="sk">PRODUCTION</span>
+  <h2>Prototype "Definition of Done" Checklist</h2>
+  <p>When every box ticks, you have a vertical slice worth showing anyone:</p>
+  <ul class="chk">
+    <li>Streak 0 vs 20 is obvious from a screenshot with the HUD hidden</li>
+    <li>Phase-up at 5/10/15/20 = slam + fanfare + announcer + weapon visual change, all within 200ms of the kill</li>
+    <li>Losing the streak physically stings (drain + stinger) and instantly makes you queue again</li>
+    <li>Crosshair area is never obscured at phase 4 with 6 targets alive</li>
+    <li>One weapon (DRAKEFANG) fully realized; heat pipeline proven to be config-driven by adding weapon #2 in under a day</li>
+    <li>Stable frame rate at phase 4 (pooled particles, capped lights)</li>
+    <li>ASSETS.md complete; every sound and model accounted for</li>
+    <li>A 20-second capture exists that you'd post publicly</li>
+  </ul>
+  <p style="margin-top:18px">Now open <code>multikill_range_prototype.html</code>, click in, and go earn phase 4. Everything in that file — the heat math, the phase tables, the buff formulas, the announcer timing — is the living reference for this document, and Template T8 turns any part of it into Unity or Roblox code.</p>
+</section>
+
+</main>
+<footer>MULTIKILL Execution Bible · Design doc + browser prototype pair · Verify licenses and current pricing per tool before purchase — marketplaces change; the pipeline doesn't.</footer>
+</div>
+<script>
+// The doc's own streak bar: scroll progress = heat.
+const bar=document.querySelector('#heat i');
+addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight);bar.style.height=(p*100)+'%';},{passive:true});
+</script>
+</body>
+</html>

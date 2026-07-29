@@ -19,12 +19,29 @@ public class PlayerController : MonoBehaviour
         cc = GetComponent<CharacterController>();
         combatant = GetComponent<Combatant>();
         Cam = GetComponentInChildren<Camera>(true);
+        ApplyFov();
+    }
+
+    // Push the current FOV setting onto this player's camera. Called on spawn and by
+    // GameSettings.Apply() when the option changes.
+    public void ApplyFov()
+    {
+        if (Cam != null) Cam.fieldOfView = GameSettings.Fov;
     }
 
     void Update()
     {
         RoundManager rm = RoundManager.Instance;
         if (rm == null) return;
+
+        // Paused / options overlay: yield the cursor and freeze look + movement. The
+        // online match keeps running server-side; this only stops the local avatar.
+        if (GameMenu.BlocksGameplay)
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            return;
+        }
 
         bool alive = !combatant.Health.IsDead;
         bool activeRound = rm.State == RoundState.Active;
@@ -37,10 +54,11 @@ public class PlayerController : MonoBehaviour
 
         if (locked)
         {
-            float mx = Input.GetAxis("Mouse X") * 2.2f;
-            float my = Input.GetAxis("Mouse Y") * 2.2f;
+            float sens = GameSettings.MouseSensitivity;
+            float mx = Input.GetAxis("Mouse X") * sens;
+            float my = Input.GetAxis("Mouse Y") * sens;
             transform.Rotate(0f, mx, 0f);
-            pitch = Mathf.Clamp(pitch - my, -85f, 85f);
+            pitch = Mathf.Clamp(pitch + (GameSettings.InvertY ? my : -my), -85f, 85f);
             Cam.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
 
